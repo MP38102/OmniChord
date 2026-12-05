@@ -33,16 +33,16 @@ struct PadView: View {
         .scaleEffect(isDown ? 0.97 : 1)
         .animation(.spring(response: 0.2, dampingFraction: 0.65), value: isDown)
         .animation(.easeOut(duration: 0.12), value: active)
-        .contentShape(Rectangle())
-        .gesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { _ in
-                    if !isDown { isDown = true; model.padDown(degree) }
-                }
-                .onEnded { _ in
+        .overlay(
+            TouchArea(
+                onBegan: { _ in
+                    isDown = true
+                    model.padDown(degree)
+                },
+                onEnded: {
                     isDown = false
                     model.padUp(degree)
-                }
+                })
         )
         .accessibilityLabel("Stufe \(degree + 1), \(chord.name)")
         .accessibilityAddTraits(.isButton)

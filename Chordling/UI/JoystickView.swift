@@ -4,6 +4,7 @@ import SwiftUI
 struct JoystickView: View {
     @EnvironmentObject var model: ChordlingModel
     @State private var offset: CGSize = .zero
+    @State private var touchStart: CGPoint?
 
     private struct Direction: Identifiable {
         let shape: ChordShape
@@ -25,6 +26,19 @@ struct JoystickView: View {
         case .sus4: return radius - 26
         default: return radius - 20
         }
+    }
+
+    /// Der Knauf folgt dem Finger relativ zur Stelle, an der er aufgesetzt wurde,
+    /// wie ein echter Stick. Ein Tippen allein formt den Akkord also nicht um.
+    private func move(to point: CGPoint, radius: CGFloat, travel: CGFloat) {
+        if touchStart == nil { touchStart = point }
+        let start = touchStart ?? point
+        var dx = (point.x - start.x) * 1.3
+        var dy = (point.y - start.y) * 1.3
+        let len = (dx * dx + dy * dy).squareRoot()
+        if len > travel { dx *= travel / len; dy *= travel / len }
+        offset = CGSize(width: dx, height: dy)
+        model.joystick(x: dx / travel, y: -dy / travel)
     }
 
     var body: some View {
@@ -67,21 +81,15 @@ struct JoystickView: View {
                     .offset(offset)
             }
             .frame(width: size, height: size)
-            .contentShape(Circle())
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { value in
-                        var dx = value.location.x - radius
-                        var dy = value.location.y - radius
-                        let len = (dx * dx + dy * dy).squareRoot()
-                        if len > travel { dx *= travel / len; dy *= travel / len }
-                        offset = CGSize(width: dx, height: dy)
-                        model.joystick(x: dx / travel, y: -dy / travel)
-                    }
-                    .onEnded { _ in
+            .overlay(
+                TouchArea(
+                    onBegan: { point in move(to: point, radius: radius, travel: travel) },
+                    onMoved: { point in move(to: point, radius: radius, travel: travel) },
+                    onEnded: {
+                        touchStart = nil
                         withAnimation(.spring(response: 0.3, dampingFraction: 0.55)) { offset = .zero }
                         model.joystickReleased()
-                    }
+                    })
             )
             .position(x: geo.size.width / 2, y: geo.size.height / 2)
         }
