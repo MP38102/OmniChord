@@ -61,7 +61,7 @@ struct TransportBar: View {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { withAnimation { savedFlash = false } }
                 }
             }
-            .opacity(t.layerCount > 0 ? 1 : 0.4)
+            .opacity(t.layerCount > 0 ? 1 : 0.6)
             .disabled(t.layerCount == 0)
         }
         .frame(height: 58)
