@@ -102,6 +102,12 @@ final class ChordlingModel: ObservableObject {
         tick.selectionChanged()
     }
 
+    func cycleMode() {
+        let all = PlayMode.allCases
+        playMode = all[(all.firstIndex(of: playMode)! + 1) % all.count]
+        tick.selectionChanged()
+    }
+
     // MARK: - Looper
 
     func record() { core.toggleRecord(); haptic.impactOccurred() }

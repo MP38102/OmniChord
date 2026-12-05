@@ -36,11 +36,9 @@ struct JoystickView: View {
 
             ZStack {
                 // Grundfläche
-                Circle().fill(.ultraThinMaterial).opacity(0.5)
-                Circle().fill(RadialGradient(colors: [Theme.nightLift.opacity(0.6), Theme.nightDeep.opacity(0.9)],
-                                             center: .center, startRadius: 0, endRadius: radius))
-                Circle().strokeBorder(Color.white.opacity(0.14), lineWidth: 1)
-                Circle().inset(by: radius * 0.28).strokeBorder(Color.white.opacity(0.05), lineWidth: 1)
+                Circle().fill(Theme.nightDeep)
+                Circle().strokeBorder(Color.white.opacity(0.08), lineWidth: 1)
+                Circle().inset(by: radius * 0.3).strokeBorder(Color.white.opacity(0.04), lineWidth: 1)
 
                 // Beschriftung der Richtungen
                 ForEach(directions) { item in
@@ -56,11 +54,16 @@ struct JoystickView: View {
 
                 // Knauf
                 Circle()
-                    .fill(RadialGradient(colors: [Theme.amber, Theme.amberDeep], center: .init(x: 0.35, y: 0.3),
-                                         startRadius: 1, endRadius: knob * 0.7))
-                    .overlay(Circle().strokeBorder(Color.white.opacity(0.35), lineWidth: 1))
+                    .fill(model.shape == .plain ? Theme.nightLift : Theme.amber)
+                    .overlay(Circle().strokeBorder(model.shape == .plain ? Color.white.opacity(0.15) : Color.white.opacity(0.4), lineWidth: 1.5))
+                    .overlay(Text(model.shape.label)
+                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .foregroundStyle(Theme.nightDeep)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .padding(4))
                     .frame(width: knob, height: knob)
-                    .shadow(color: Theme.amber.opacity(model.shape == .plain ? 0.3 : 0.8), radius: model.shape == .plain ? 8 : 18)
+                    .animation(.easeOut(duration: 0.1), value: model.shape)
                     .offset(offset)
             }
             .frame(width: size, height: size)

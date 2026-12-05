@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Ein Akkord-Pad. Reagiert sofort beim Berühren, nicht erst beim Loslassen.
+/// Ein Akkord-Pad. Reagiert sofort beim Berühren. Leuchtet bernsteinfarben, solange es klingt.
 struct PadView: View {
     @EnvironmentObject var model: ChordlingModel
     let degree: Int
@@ -9,25 +9,30 @@ struct PadView: View {
     var body: some View {
         let active = model.activeDegree == degree
         let chord = model.chord(for: degree)
-        let glow = active ? Double(0.55 + min(model.transport.liveLevel * 1.2, 0.45)) : 0
+        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
 
-        ZStack(alignment: .bottomLeading) {
-            GlassBackground(cornerRadius: 24, glow: glow)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(MusicTheory.romanNumerals[degree])
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
-                    .foregroundStyle(active ? Theme.nightDeep.opacity(0.7) : Theme.mist.opacity(0.5))
-                Text(chord.name)
-                    .font(.system(size: 26, weight: .semibold, design: .rounded))
-                    .foregroundStyle(active ? Theme.nightDeep : Theme.mist)
-                    .minimumScaleFactor(0.5)
-                    .lineLimit(1)
-            }
-            .padding(14)
+        ZStack(alignment: .topLeading) {
+            shape.fill(active ? Theme.amber : Theme.pad)
+            shape.strokeBorder(active ? Color.white.opacity(0.35) : Color.white.opacity(0.07), lineWidth: 1)
+
+            Text("\(degree + 1)")
+                .font(.system(size: 13, weight: .bold, design: .rounded))
+                .foregroundStyle(active ? Theme.nightDeep.opacity(0.6) : Theme.mist.opacity(0.4))
+                .padding(10)
+
+            Text(chord.name)
+                .font(.system(size: 22, weight: .semibold, design: .rounded))
+                .foregroundStyle(active ? Theme.nightDeep : Theme.mist)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .padding(.horizontal, 10)
+                .padding(.bottom, 10)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
         }
-        .scaleEffect(isDown ? 0.96 : 1)
-        .animation(.spring(response: 0.22, dampingFraction: 0.6), value: isDown)
-        .animation(.easeOut(duration: 0.25), value: active)
+        .shadow(color: Theme.amber.opacity(active ? 0.45 : 0), radius: active ? 14 : 0)
+        .scaleEffect(isDown ? 0.97 : 1)
+        .animation(.spring(response: 0.2, dampingFraction: 0.65), value: isDown)
+        .animation(.easeOut(duration: 0.12), value: active)
         .contentShape(Rectangle())
         .gesture(
             DragGesture(minimumDistance: 0)
@@ -44,12 +49,14 @@ struct PadView: View {
     }
 }
 
-/// Die sieben Pads: oben I bis IV, unten V bis VII.
+/// Die sieben Pads: oben 1 bis 4, unten 5 bis 7.
 struct PadGrid: View {
+    var gap: CGFloat = 10
+
     var body: some View {
-        VStack(spacing: 10) {
-            HStack(spacing: 10) { ForEach(0..<4, id: \.self) { PadView(degree: $0) } }
-            HStack(spacing: 10) { ForEach(4..<7, id: \.self) { PadView(degree: $0) } }
+        VStack(spacing: gap) {
+            HStack(spacing: gap) { ForEach(0..<4, id: \.self) { PadView(degree: $0) } }
+            HStack(spacing: gap) { ForEach(4..<7, id: \.self) { PadView(degree: $0) } }
         }
     }
 }
