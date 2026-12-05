@@ -59,10 +59,10 @@ struct JoystickView: View {
                     let rad = item.angle * .pi / 180
                     let active = model.shape == item.shape
                     Text(item.shape.label)
-                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
                         .lineLimit(1)
                         .fixedSize()
-                        .foregroundStyle(active ? Theme.amber : Theme.mist.opacity(0.35))
+                        .foregroundStyle(active ? Theme.amber : Theme.mist.opacity(0.6))
                         .position(x: radius + cos(rad) * labelRadius(item.shape, radius), y: radius - sin(rad) * labelRadius(item.shape, radius))
                 }
 

@@ -40,14 +40,15 @@ struct Readout: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline) {
+            HStack(alignment: .center) {
                 Text(model.activeDegree == nil ? "Chordling" : model.chordName)
                     .font(.system(size: model.activeDegree == nil ? 20 : 30, weight: .semibold, design: .rounded))
-                    .foregroundStyle(Theme.amber.opacity(model.activeDegree == nil ? 0.45 : 1))
+                    .foregroundStyle(model.activeDegree == nil ? Theme.mist.opacity(0.7) : Theme.amber)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                     .contentTransition(.numericText())
                     .animation(.snappy(duration: 0.12), value: model.chordName)
+                    .frame(height: 36, alignment: .leading)
                 Spacer(minLength: 4)
                 Button { showMenu = true } label: {
                     Text("\(model.key.name) \(model.scale == .major ? "Dur" : "Moll")")
