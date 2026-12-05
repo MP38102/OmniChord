@@ -44,20 +44,23 @@ struct RoundButton: View {
     let systemName: String
     var tint: Color = Theme.mist
     var active = false
+    /// Aktiv nur durch farbiges Symbol zeigen, ohne gefüllten Kreis.
+    var subtle = false
     var size: CGFloat = 40
     let action: () -> Void
 
     var body: some View {
+        let filled = active && !subtle
         Button(action: action) {
             Image(systemName: systemName)
                 .font(.system(size: size * 0.4, weight: .semibold))
-                .foregroundStyle(active ? Theme.nightDeep : tint)
+                .foregroundStyle(filled ? Theme.nightDeep : (subtle && !active ? Theme.mist.opacity(0.5) : tint))
                 .frame(width: size, height: size)
                 .background {
-                    Circle().fill(active ? AnyShapeStyle(tint) : AnyShapeStyle(Material.ultraThinMaterial.opacity(0.6)))
-                    Circle().strokeBorder(Color.white.opacity(0.15), lineWidth: 1)
+                    Circle().fill(filled ? AnyShapeStyle(tint) : AnyShapeStyle(Material.ultraThinMaterial.opacity(0.6)))
+                    Circle().strokeBorder(subtle && active ? tint.opacity(0.5) : Color.white.opacity(0.15), lineWidth: 1)
                 }
-                .shadow(color: active ? tint.opacity(0.6) : .clear, radius: 8)
+                .shadow(color: filled ? tint.opacity(0.6) : .clear, radius: 8)
         }
         .buttonStyle(.plain)
     }

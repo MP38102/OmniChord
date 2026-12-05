@@ -18,6 +18,15 @@ struct JoystickView: View {
         Direction(shape: .power, angle: 270), Direction(shape: .sus2, angle: 315),
     ]
 
+    /// Lange Beschriftungen links und rechts weiter nach innen rücken.
+    private func labelRadius(_ shape: ChordShape, _ radius: CGFloat) -> CGFloat {
+        switch shape {
+        case .flipQuality: return radius - 34
+        case .sus4: return radius - 26
+        default: return radius - 20
+        }
+    }
+
     var body: some View {
         GeometryReader { geo in
             let size = min(geo.size.width, geo.size.height)
@@ -38,9 +47,11 @@ struct JoystickView: View {
                     let rad = item.angle * .pi / 180
                     let active = model.shape == item.shape
                     Text(item.shape.label)
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .lineLimit(1)
+                        .fixedSize()
                         .foregroundStyle(active ? Theme.amber : Theme.mist.opacity(0.35))
-                        .position(x: radius + cos(rad) * (radius - 18), y: radius - sin(rad) * (radius - 18))
+                        .position(x: radius + cos(rad) * labelRadius(item.shape, radius), y: radius - sin(rad) * labelRadius(item.shape, radius))
                 }
 
                 // Knauf

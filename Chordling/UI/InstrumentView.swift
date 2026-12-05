@@ -28,8 +28,11 @@ struct InstrumentView: View {
                     TransportBar()
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 14)
+            .padding(.leading, 16)
+            .padding(.trailing, 20)
+            .padding(.top, 12)
+            .padding(.bottom, 14)
+            .ignoresSafeArea(.container, edges: [.trailing, .bottom])
         }
         .sheet(isPresented: $showSettings) { SettingsSheet() }
         .sheet(isPresented: $showLibrary) { LibrarySheet() }
@@ -118,6 +121,8 @@ struct TopBar: View {
                     } label: {
                         Text(mode.label)
                             .font(.system(size: 13, weight: .semibold, design: .rounded))
+                            .lineLimit(1)
+                            .fixedSize()
                             .padding(.horizontal, 12)
                             .padding(.vertical, 7)
                             .foregroundStyle(model.playMode == mode ? Theme.nightDeep : Theme.mist)
@@ -128,6 +133,7 @@ struct TopBar: View {
             }
             .padding(4)
             .background(GlassBackground(cornerRadius: 20))
+            .layoutPriority(2)
 
             Menu {
                 Picker("Tonart", selection: $model.key) {

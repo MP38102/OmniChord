@@ -29,6 +29,8 @@ struct TransportBar: View {
                     Text(timeString(t.seconds))
                         .font(.system(size: 12, weight: .semibold, design: .monospaced))
                         .foregroundStyle(Theme.amber.opacity(0.9))
+                        .lineLimit(1)
+                        .fixedSize()
                 }
             }
             .padding(.horizontal, 12)
@@ -49,7 +51,7 @@ struct TransportBar: View {
             }
             .disabled(t.layerCount > 0)
 
-            RoundButton(systemName: "metronome", active: model.metronome, size: 40) { model.metronome.toggle() }
+            RoundButton(systemName: "metronome", tint: Theme.amber, active: model.metronome, subtle: true, size: 40) { model.metronome.toggle() }
 
             RoundButton(systemName: savedFlash ? "checkmark" : "tray.and.arrow.down", active: savedFlash, size: 40) {
                 let name = "Loop \(library.loops.count + 1)"
